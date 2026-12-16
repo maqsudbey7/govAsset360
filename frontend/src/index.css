@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-50: #f1f5fb;
+  --color-navy-100: #dfe8f5;
+  --color-navy-500: #3b64a8;
+  --color-navy-600: #2c5092;
+  --color-navy-700: #213f76;
+  --color-navy-800: #182f5a;
+  --color-navy-900: #0f2042;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+
+body { @apply bg-slate-50 text-slate-800 antialiased; }
+:focus-visible { outline: 2px solid var(--color-navy-500); outline-offset: 2px; }
+
+@utility input {
+  @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100;
+}
+@utility card {
+  @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+}
