@@ -1,7 +1,8 @@
 # Server deployment
 
-Docker files here have **not been run on the development machine** (no Docker). The CI workflow
-(`.github/workflows/ci.yml`) builds and starts them on GitHub; check that it is green first.
+The CI workflow (`.github/workflows/ci.yml`) builds and starts the base Docker stack on GitHub; check
+that it is green before deploying. The HTTPS overlay is only validated there, and **no deployment to a
+real server has been tried yet**.
 
 ## One Linux server with HTTPS
 1. A VPS with Docker (about 1 CPU, 2 GB RAM, 20 GB disk for a small organization) and a domain pointing to it.

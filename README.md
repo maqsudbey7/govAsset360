@@ -6,7 +6,7 @@ system, and it has no integration with any government information system.
 ## Status
 
 Modules for all eight planned phases are implemented, with the limits listed in [docs/status.md](docs/status.md).
-96 backend tests pass; Docker has not been run.
+96 backend tests pass. The Docker stack builds and starts in CI; it has not been run on a real server.
 
 Assets and QR codes, inventory checks (offline scanning), approvals, maintenance and schedules, warehouse,
 vehicles, contracts, expenses, valuation estimates, notifications, audit, reports, building navigator,

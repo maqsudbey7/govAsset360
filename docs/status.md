@@ -12,7 +12,9 @@
 | Accounting connector | Passed against a local receiver; no real accounting product |
 | AI summary | Request path tested with a stub; **never called the real service** |
 | Dependency and static scans (pip-audit, npm audit, bandit) | No known vulnerabilities |
-| Docker, Nginx, Caddy, CI workflow | Written, never run |
+| CI on GitHub (Python 3.12, PostgreSQL 17; commit cf82900, 2026-12-17) | Tests, scans and frontend build passed |
+| Docker Compose with Nginx | Built, started, demo seeded and health check passed in CI; never run on a real server |
+| Caddy HTTPS overlay | Compose file validated only; never started, no real domain or certificate |
 | Independent security assessment | **Not done** |
 
 ## Not built or limited
