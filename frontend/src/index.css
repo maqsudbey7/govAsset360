@@ -1,22 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --color-navy-50: #f1f5fb;
-  --color-navy-100: #dfe8f5;
-  --color-navy-500: #3b64a8;
-  --color-navy-600: #2c5092;
-  --color-navy-700: #213f76;
-  --color-navy-800: #182f5a;
-  --color-navy-900: #0f2042;
+  --color-navy-50: #eef4ff;
+  --color-navy-100: #dbe7fe;
+  --color-navy-500: #4f7df0;
+  --color-navy-600: #2f62dc;
+  --color-navy-700: #244fbd;
+  --color-navy-800: #1d3f97;
+  --color-navy-900: #111c3a;
   --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
 }
 
-body { @apply bg-slate-50 text-slate-800 antialiased; }
+body { @apply bg-[#f4f6fb] text-slate-800 antialiased; }
 :focus-visible { outline: 2px solid var(--color-navy-500); outline-offset: 2px; }
 
 @utility input {
-  @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-100;
+  @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs transition focus:border-navy-500 disabled:bg-slate-100;
 }
 @utility card {
-  @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-12px_rgb(16_24_40/0.10)];
+}
+@utility tile {
+  @apply card flex items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 hover:border-navy-500/40 hover:shadow-lg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  main { animation: page-in 0.25s ease-out; }
+  @keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+}
+
+@media print {
+  aside, header, nav, .no-print { display: none !important; }
+  body { background: white; }
+  main { max-width: none !important; padding: 0 !important; }
+  div { padding-left: 0; }
 }

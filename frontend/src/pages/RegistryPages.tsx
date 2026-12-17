@@ -106,6 +106,8 @@ export function LocationsPage() {
     { name: 'code', label: t('registry.roomNumber'), required: true },
     { name: 'name', label: t('common.name'), required: true },
     { name: 'floor', label: t('registry.floor'), type: 'number', required: true },
+    { name: 'area', label: t('fac.area'), type: 'number' },
+    { name: 'room_type', label: t('fac.roomType') },
   ];
   return (
     <>
@@ -119,7 +121,7 @@ export function LocationsPage() {
             { header: t('common.name'), cell: (b) => <span className="font-medium">{b.name}</span> },
             { header: t('common.address'), cell: (b) => b.address ?? '—' },
           ]}
-          fields={[...common, { name: 'address', label: t('common.address'), wide: true }]} />
+          fields={[...common, { name: 'address', label: t('common.address'), wide: true }, { name: 'total_area', label: t('fac.area'), type: 'number' }, { name: 'latitude', label: t('fac.lat'), type: 'number' }, { name: 'longitude', label: t('fac.lon'), type: 'number' }]} />
       ) : (
         <Registry<Room> key="r" path="/rooms" title={t('registry.rooms')} createLabel={t('registry.newRoom')} editLabel={t('registry.editRoom')} manage={manage}
           columns={[

@@ -3,12 +3,13 @@ import { Banknote, Boxes, Clock, ShieldAlert, GitBranch, Network, UserMinus, Use
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useState } from 'react';
 import { api, query } from '../api/client';
-import { Empty, ErrorState, Loading, PageHeader } from '../components/ui';
+import { Empty, ErrorState, Loading } from '../components/ui';
+import { HomePanel } from '../features/HomePanel';
 import { useOptions } from '../features/useOrgData';
 import { useAuth } from '../hooks/useAuth';
-import { useI18n } from '../i18n';
+import { useI18n, type MessageKey } from '../i18n';
 import { roleName } from '../layouts/AppLayout';
-import type { CountItem, Dashboard, Department } from '../types';
+import type { CountItem, Dashboard, Department, OperationStats } from '../types';
 
 function Stat({ label, value, icon: Icon }: { label: string; value: number; icon: LucideIcon }) {
   return (
@@ -30,11 +31,30 @@ function CountChart({ title, data }: { title: string; data: CountItem[] }) {
             <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
             <YAxis type="category" dataKey="label" width={170} tick={{ fontSize: 11 }} interval={0} />
             <Tooltip cursor={{ fill: '#f1f5fb' }} />
-            <Bar dataKey="count" name={title} fill="#2c5092" radius={[0, 4, 4, 0]} barSize={16} isAnimationActive={false} />
+            <Bar dataKey="count" name={title} fill="#2f62dc" radius={[0, 4, 4, 0]} barSize={16} isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
       ) : <Empty />}
     </section>
+  );
+}
+
+function OperationTiles({ stats }: { stats: OperationStats }) {
+  const { t } = useI18n();
+  const tiles: [MessageKey, string | number | null][] = [
+    ['stats.openWork', stats.open_maintenance],
+    ['stats.overdue', stats.overdue_maintenance],
+    ['stats.utilization', stats.utilization_percent === null ? null : `${stats.utilization_percent}%`],
+    ['stats.notVerified', stats.not_verified],
+    ['stats.completion', stats.inventory_completion_percent === null ? null : `${stats.inventory_completion_percent}%`],
+    ['stats.spent', stats.expenses?.map((e) => `${Number(e.total).toLocaleString('ru-RU')} ${e.currency}`).join(', ') || null],
+  ];
+  return (
+    <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-6">
+      {tiles.filter(([, v]) => v !== null).map(([label, value]) => (
+        <div key={label} className="card p-4"><p className="text-xs text-slate-500">{t(label)}</p><p className="mt-1 text-lg font-bold break-words text-navy-900">{value}</p></div>
+      ))}
+    </div>
   );
 }
 
@@ -76,6 +96,7 @@ function AssetSection() {
         <Stat label={t('stats.warranty')} value={stats.warranty_expiring} icon={ShieldAlert} />
         <Stat label={t('stats.pending')} value={stats.pending_requests} icon={Clock} />
       </div>
+      {data && <OperationTiles stats={data.operations} />}
       <div className="mt-4 grid gap-4 xl:grid-cols-2">
         <CountChart title={t('stats.byCategory')} data={stats.by_category} />
         <CountChart title={t('stats.byStatus')} data={labelled(stats.by_status, 'status')} />
@@ -97,7 +118,7 @@ export function DashboardPage() {
   if (!data) return <Loading />;
   return (
     <>
-      <PageHeader title={t('dashboard.title')} />
+      <HomePanel />
       <AssetSection />
       <h2 className="mt-8 mb-3 text-sm font-semibold text-navy-900">{t('stats.organization')}</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">

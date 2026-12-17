@@ -20,7 +20,7 @@ from models import (
     User,
 )
 from repositories import tenant as repo
-from services import audit
+from services import audit, notifications
 from utils import security
 from utils.errors import AppError, conflict, forbidden
 
@@ -120,6 +120,14 @@ def register(db: Session, tenant: Tenant, data: dict, *, commit: bool = True) ->
     record_event(db, asset, "registered", tenant.user.id, changes)
     if commit:
         db.commit()
+    return asset
+
+
+def visible(db: Session, tenant: Tenant, asset_id) -> Asset:
+    """Tenant check plus the department manager's scope."""
+    asset = repo.get_or_404(db, Asset, tenant.id, asset_id)
+    if tenant.department_scope and asset.department_id != tenant.department_scope:
+        raise AppError(404, "not_found", "Resource not found")
     return asset
 
 
@@ -240,6 +248,7 @@ def _plan(db: Session, asset: Asset, kind: str, payload: dict) -> dict:
 
 
 def create_request(db: Session, tenant: Tenant, asset_id, data: dict) -> AssetRequest:
+    visible(db, tenant, asset_id)
     asset = lock(db, tenant.id, asset_id)
     _ensure_editable(asset)
     if _pending(db, asset.id):
@@ -261,6 +270,9 @@ def create_request(db: Session, tenant: Tenant, asset_id, data: dict) -> AssetRe
     db.add(request)
     db.flush()
     record_event(db, asset, "requested", tenant.user.id, {"request": [None, kind]}, reason)
+    approvers = set(notifications.recipients(db, tenant.id, "assets.approve")) - {tenant.user.id}
+    notifications.notify(db, tenant.id, approvers, "approval_needed", {"title": asset.name}, "/approvals",
+                         f"request:{request.id}")
     db.commit()
     return request
 
@@ -273,6 +285,14 @@ def decide(db: Session, tenant: Tenant, request_id, approve: bool, note: str | N
         raise conflict("already_decided", "The request has already been decided")
     if request.requested_by == tenant.user.id:
         raise forbidden("self_approval", "You cannot decide your own request")
+    levels = tenant.organization.settings.get("approval_levels", 1)
+    if str(tenant.user.id) in request.approvals:
+        raise conflict("already_approved", "You have already approved this request")
+    if approve and len(request.approvals) + 1 < levels:
+        request.approvals = [*request.approvals, str(tenant.user.id)]
+        record_event(db, asset, "approval_step", tenant.user.id, {}, note)
+        db.commit()
+        return request
     if request.previous_status:
         asset.status = request.previous_status
     if approve:
@@ -284,6 +304,10 @@ def decide(db: Session, tenant: Tenant, request_id, approve: bool, note: str | N
     else:
         record_event(db, asset, "rejected", tenant.user.id, {"request": [request.kind, None]}, note)
     request.status = "APPROVED" if approve else "REJECTED"
+    if approve:
+        request.approvals = [*request.approvals, str(tenant.user.id)]
+    notifications.notify(db, tenant.id, [request.requested_by], f"request_{request.status.lower()}",
+                         {"title": asset.name}, f"/assets/{asset.id}", f"decided:{request.id}")
     request.decided_by = tenant.user.id
     request.decided_at = security.now()
     request.decision_note = note

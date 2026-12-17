@@ -15,7 +15,7 @@ from database import SessionLocal
 from models import User
 from schemas.common import NewPassword
 from services import audit
-from utils import security
+from utils import demo_logins, security
 
 
 def create_platform_admin(email: str, name: str) -> None:
@@ -37,6 +37,7 @@ def create_platform_admin(email: str, name: str) -> None:
         db.flush()
         audit.record(db, "platform_admin.created", "user", user.id)
         db.commit()
+        demo_logins.apply(db)
     print("Platform administrator created.")
 
 

@@ -12,6 +12,14 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=Path(__file__).parent / ".env", extra="ignore")
 
     upload_dir: str = str(Path(__file__).parent / "uploads")
+    demo_simple_logins: bool = False  # short demo logins; ignored in production
+    ai_enabled: bool = False  # sends aggregated figures to Anthropic
+    ai_model: str = "claude-opus-5-5"
+    accounting_webhook_url: str | None = None
+    accounting_webhook_secret: str | None = None
+    accounting_organization: str | None = None  # slug of the only organization that may send
+    smtp_starttls: bool = True
+    smtp_ca_file: str | None = None  # private CA for the mail server
     environment: Literal["development", "demo", "production", "test"] = "development"
     database_url: str
     redis_url: str | None = None

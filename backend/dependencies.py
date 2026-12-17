@@ -28,6 +28,7 @@ class Tenant:
     organization: Organization
     user: User
     permissions: set[str]
+    department_scope: uuid.UUID | None = None  # limits a department manager to their department
 
     @property
     def id(self) -> uuid.UUID:
@@ -89,11 +90,13 @@ def get_tenant(
     )
     if membership is None or not organization.is_active:
         raise not_found()
-    return Tenant(organization, user, membership.role.permission_codes)
+    scope = membership.department_id if membership.role.code == "department_manager" else None
+    return Tenant(organization, user, membership.role.permission_codes, scope)
 
 
 def require(permission: str):
-    assert permission in PERMISSIONS, f"unknown permission {permission}"
+    if permission not in PERMISSIONS:
+        raise ValueError(f"unknown permission {permission}")
 
     def checker(tenant: Tenant = Depends(get_tenant)) -> Tenant:
         if permission not in tenant.permissions:

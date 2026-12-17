@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { api } from '../api/client';
 import { Alert, Badge, Button, DataTable, ErrorState, Field, FormActions, Loading, Modal, PageHeader } from '../components/ui';
-import { useOrgMutation, useOrgQuery } from '../features/useOrgData';
+import { useOrgMutation, useOrgQuery, useOrgUrl } from '../features/useOrgData';
 import { useAuth } from '../hooks/useAuth';
 import { LOCALES, useI18n, type MessageKey } from '../i18n';
 import type { Organization } from '../types';
@@ -25,6 +25,7 @@ const schema = z.object({
   default_currency: z.string().regex(/^[A-Z]{3}$/, 'validation_error'),
   default_locale: z.enum(['uz', 'ru', 'en']),
   timezone: z.string().min(1, 'required').max(64),
+  approval_levels: z.enum(['1', '2']),
 });
 
 function ProfileForm({ organization }: { organization: Organization }) {
@@ -44,9 +45,10 @@ function ProfileForm({ organization }: { organization: Organization }) {
       default_currency: organization.settings.default_currency ?? 'UZS',
       default_locale: organization.settings.default_locale ?? 'uz',
       timezone: organization.settings.timezone ?? 'Asia/Tashkent',
+      approval_levels: String(organization.settings.approval_levels ?? 1) as '1' | '2',
     },
   });
-  const save = useOrgMutation<z.infer<typeof schema>>(({ default_currency, default_locale, timezone, ...v }, base) => api(base, 'PATCH', {
+  const save = useOrgMutation<z.infer<typeof schema>>(({ default_currency, default_locale, timezone, approval_levels, ...v }, base) => api(base, 'PATCH', {
     name: v.name,
     org_type: v.org_type,
     registration_number: rules.orNull(v.registration_number),
@@ -54,7 +56,7 @@ function ProfileForm({ organization }: { organization: Organization }) {
     address: rules.orNull(v.address),
     phone: rules.orNull(v.phone),
     email: rules.orNull(v.email),
-    settings: { default_currency, default_locale, timezone },
+    settings: { default_currency, default_locale, timezone, approval_levels: Number(approval_levels) },
   }), () => void reload());
 
   // readOnly (not disabled) so values stay in the form state.
@@ -79,19 +81,54 @@ function ProfileForm({ organization }: { organization: Organization }) {
           <select className="input" {...register('default_locale')}>{Object.entries(LOCALES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         </Field>
         {input(t('org.timezone'), 'timezone')}
+        <Field label={t('ux.levels')}><select className="input" {...register('approval_levels')}><option value="1">1</option><option value="2">2</option></select></Field>
       </fieldset>
       {editable && <Button type="submit" busy={save.isPending}>{t('common.save')}</Button>}
     </form>
   );
 }
 
+function DemoReset() {
+  const { t } = useI18n();
+  const { reload, selectOrganization } = useAuth();
+  const [confirm, setConfirm] = useState(false);
+  const base = useOrgUrl();
+  // Not useOrgMutation: it would refetch the retired organization before the switch.
+  const reset = useMutation({
+    mutationFn: () => api<{ organization_id: string }>(`${base}/demo-reset`, 'POST'),
+    onSuccess: async (result) => {
+      await reload();
+      selectOrganization(result.organization_id);
+      setConfirm(false);
+    },
+  });
+  return (
+    <section className="card mt-4 flex flex-wrap items-center justify-between gap-3 p-5">
+      <p className="max-w-xl text-sm text-slate-600">{t('ux.resetHint')}</p>
+      <Button variant="danger" onClick={() => setConfirm(true)}>{t('ux.reset')}</Button>
+      {confirm && (
+        <Modal title={t('ux.reset')} onClose={() => setConfirm(false)}>
+          <p className="mb-4 text-sm">{t('ux.resetHint')}</p>
+          <Alert error={reset.error} />
+          <div className="mt-3 flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setConfirm(false)}>{t('common.cancel')}</Button>
+            <Button variant="danger" busy={reset.isPending} onClick={() => reset.mutate()}>{t('common.confirm')}</Button>
+          </div>
+        </Modal>
+      )}
+    </section>
+  );
+}
+
 export function OrganizationPage() {
+  const { can } = useAuth();
   const { t } = useI18n();
   const { data, error, refetch } = useOrgQuery<Organization>('');
   return (
     <>
       <PageHeader title={t('org.title')} />
       {error ? <ErrorState error={error} retry={() => void refetch()} /> : !data ? <Loading /> : <ProfileForm key={data.id} organization={data} />}
+      {data?.is_demo && can('demo.reset') && <DemoReset />}
     </>
   );
 }

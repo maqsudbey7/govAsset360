@@ -23,7 +23,7 @@ from schemas.auth import (
 )
 from services import auth as service
 from services.rate_limit import limiter
-from utils import security
+from utils import demo_logins, security
 from utils.errors import forbidden, not_found, unauthorized
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -59,7 +59,7 @@ def _set_cookie(response: Response, raw: str) -> None:
 @router.post("/login", response_model=TokenOut)
 def login(body: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
     _limit(request, "login", get_settings().rate_limit_login_per_minute)
-    user, session, raw = service.login(db, body.email, body.password)
+    user, session, raw = service.login(db, demo_logins.resolve(body.email), body.password)
     _set_cookie(response, raw)
     return TokenOut(access_token=security.create_access_token(user.id, session.id))
 
@@ -108,7 +108,7 @@ def _me(db: Session, principal: Principal) -> MeOut:
                 role_name=None,
                 permissions=list(PERMISSIONS),
             )
-            for o in db.scalars(select(Organization).order_by(Organization.name))
+            for o in db.scalars(select(Organization).where(Organization.is_active).order_by(Organization.name))
         ]
     else:
         rows = db.execute(

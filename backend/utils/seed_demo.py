@@ -16,7 +16,8 @@ from models import Branch, Department, Membership, Organization, Role, User
 from schemas.common import NewPassword
 from services import organizations
 from utils.seed_assets import seed_registry
-from utils import security
+from utils.seed_operations import seed_operations
+from utils import demo_logins, security
 
 SLUG = "demo-state-university"
 
@@ -49,6 +50,48 @@ USERS = [
 ]
 
 
+def build(db, slug: str, previous: Organization | None = None) -> Organization:
+    """Creates the demo tenant. With `previous`, the same demo accounts are moved to the new one."""
+    organization = organizations.create_organization(
+        db,
+        None,
+        {
+            "name": "Demo State University",
+            "slug": slug,
+            "org_type": "university",
+            "settings": {"default_currency": "UZS", "default_locale": "uz", "timezone": "Asia/Tashkent", "approval_levels": 1},
+            "is_demo": True,
+        },
+    )
+    branches = {c: Branch(organization_id=organization.id, code=c, name=n) for c, n in BRANCHES}
+    db.add_all(branches.values())
+    db.flush()
+    departments: dict[str, Department] = {}
+    for code, name, branch, parent in DEPARTMENTS:
+        departments[code] = Department(organization_id=organization.id, code=code, name=name,
+                                       branch_id=branches[branch].id,
+                                       parent_id=departments[parent].id if parent else None)
+        db.add(departments[code])
+        db.flush()
+    roles = {r.code: r for r in db.scalars(select(Role).where(Role.organization_id == organization.id))}
+    password_hash = None if previous else security.hash_password(os.environ["DEMO_PASSWORD"])
+    for role, local, name, department in USERS:
+        email = f"{local}@demo.example.com"
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None:
+            if previous:
+                continue
+            user = User(email=email, full_name=name, password_hash=password_hash)
+            db.add(user)
+            db.flush()
+        db.add(Membership(organization_id=organization.id, user_id=user.id, role_id=roles[role].id,
+                          department_id=departments[department].id))
+    db.commit()
+    seed_registry(db, organization)
+    seed_operations(db, organization)
+    return organization
+
+
 def seed() -> None:
     if get_settings().environment == "production":
         sys.exit("Demo data cannot be seeded in a production environment.")
@@ -61,50 +104,11 @@ def seed() -> None:
     with SessionLocal() as db:
         if existing := db.scalar(select(Organization).where(Organization.slug == SLUG)):
             seed_registry(db, existing)
+            seed_operations(db, existing)
+            demo_logins.apply(db)
             return
-        organization = organizations.create_organization(
-            db,
-            None,
-            {
-                "name": "Demo State University",
-                "slug": SLUG,
-                "org_type": "university",
-                "settings": {"default_currency": "UZS", "default_locale": "uz", "timezone": "Asia/Tashkent"},
-                "is_demo": True,
-            },
-        )
-        branches = {c: Branch(organization_id=organization.id, code=c, name=n) for c, n in BRANCHES}
-        db.add_all(branches.values())
-        db.flush()
-
-        departments: dict[str, Department] = {}
-        for code, name, branch, parent in DEPARTMENTS:
-            departments[code] = Department(
-                organization_id=organization.id,
-                code=code,
-                name=name,
-                branch_id=branches[branch].id,
-                parent_id=departments[parent].id if parent else None,
-            )
-            db.add(departments[code])
-            db.flush()
-
-        roles = {r.code: r for r in db.scalars(select(Role).where(Role.organization_id == organization.id))}
-        password_hash = security.hash_password(password)
-        for role, local, name, department in USERS:
-            user = User(email=f"{local}@demo.example.com", full_name=name, password_hash=password_hash)
-            db.add(user)
-            db.flush()
-            db.add(
-                Membership(
-                    organization_id=organization.id,
-                    user_id=user.id,
-                    role_id=roles[role].id,
-                    department_id=departments[department].id,
-                )
-            )
-        db.commit()
-        seed_registry(db, organization)
+        build(db, SLUG)
+        demo_logins.apply(db)
     print(f"Seeded Demo State University: {len(BRANCHES)} branches, {len(DEPARTMENTS)} departments, {len(USERS)} users.")
 
 

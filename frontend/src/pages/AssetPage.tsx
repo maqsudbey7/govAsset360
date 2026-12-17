@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import { api, blob, download } from '../api/client';
 import { AutoForm } from '../components/AutoForm';
 import { Alert, Badge, Button, Empty, ErrorState, Loading, Modal, PageHeader } from '../components/ui';
+import { AssetExtras } from '../features/AssetExtras';
 import { AssetForm, RequestForm, type RequestKind } from '../features/assetForms';
 import { useOrgMutation, useOrgQuery, useOrgUrl } from '../features/useOrgData';
 import { useAuth } from '../hooks/useAuth';
@@ -69,7 +70,7 @@ function History({ assetId }: { assetId: string }) {
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : locale === 'ru' ? 'ru-RU' : 'uz-UZ', { dateStyle: 'medium', timeStyle: 'short' });
   const value = (field: string, v: unknown) => {
     if (v === null || v === undefined) return '—';
-    const prefix = field === 'status' ? 'status' : field === 'condition' ? 'condition' : field === 'request' ? 'request' : null;
+    const prefix = field === 'result' ? 'inv' : field === 'status' ? 'status' : field === 'condition' ? 'condition' : field === 'request' ? 'request' : null;
     return prefix ? t(`${prefix}.${v}` as MessageKey) : String(v);
   };
   return (
@@ -144,6 +145,7 @@ export function AssetPage() {
           <div className="flex flex-wrap gap-2">{actions.map((k) => <Button key={k} variant="secondary" onClick={() => setDialog(k)}>{t(`request.${k}`)}</Button>)}</div>
         </section>
       )}
+      <AssetExtras asset={a} />
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
         <div className="space-y-4">
           <section className="card p-4">

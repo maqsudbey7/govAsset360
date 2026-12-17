@@ -5,7 +5,17 @@ from datetime import date, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from models import Asset, AssetCategory, AssetRequest, Building, Department, Room
+from models import (
+    Asset,
+    AssetCategory,
+    AssetRequest,
+    Building,
+    Department,
+    Expense,
+    InventoryItem,
+    MaintenanceRequest,
+    Room,
+)
 
 
 def asset_stats(db: Session, organization_id, department_id=None, acquired_from=None, acquired_to=None) -> dict:
@@ -63,3 +73,37 @@ def asset_stats(db: Session, organization_id, department_id=None, acquired_from=
             (Building, Building.id == Room.building_id),
         ),
     }
+
+
+def operation_stats(db: Session, tenant) -> dict:
+    """Only figures the caller may see; anything else is null."""
+    org, have, today = tenant.id, tenant.permissions, date.today()
+
+    def count(model, *conditions) -> int:
+        return db.scalar(select(func.count()).select_from(model).where(model.organization_id == org, *conditions)) or 0
+
+    live = (Asset.archived_at.is_(None), Asset.status != "DISPOSED")
+    stats = dict.fromkeys(
+        ("open_maintenance", "overdue_maintenance", "utilization_percent", "not_verified",
+         "inventory_completion_percent", "expenses"))
+    if "maintenance.read" in have:
+        is_open = MaintenanceRequest.status.not_in(("VERIFIED", "REJECTED"))
+        stats["open_maintenance"] = count(MaintenanceRequest, is_open)
+        stats["overdue_maintenance"] = count(MaintenanceRequest, is_open, MaintenanceRequest.deadline < today)
+    if "assets.read" in have:
+        total = count(Asset, *live)
+        # Utilization: share of live assets whose status is IN_USE.
+        stats["utilization_percent"] = round(100 * count(Asset, *live, Asset.status == "IN_USE") / total) if total else None
+    if "inventory.read" in have:
+        verified = select(InventoryItem.asset_id).where(
+            InventoryItem.organization_id == org, InventoryItem.result.in_(("OK", "MISPLACED", "CONDITION")),
+            InventoryItem.scanned_at >= today - timedelta(days=365))
+        stats["not_verified"] = count(Asset, *live, Asset.id.not_in(verified))
+        items = count(InventoryItem)
+        done = count(InventoryItem, InventoryItem.result != "PENDING")
+        stats["inventory_completion_percent"] = round(100 * done / items) if items else None
+    if "expenses.read" in have:
+        rows = db.execute(select(Expense.currency, func.sum(Expense.amount))
+                          .where(Expense.organization_id == org).group_by(Expense.currency))
+        stats["expenses"] = [{"currency": c, "total": str(t)} for c, t in rows]
+    return stats

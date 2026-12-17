@@ -3,7 +3,7 @@ import { AutoForm, nullable, type FieldSpec } from '../components/AutoForm';
 import { Loading, Modal } from '../components/ui';
 import { useAuth } from '../hooks/useAuth';
 import { useI18n } from '../i18n';
-import type { Asset, Building, Category, Department, Employee, Room } from '../types';
+import type { Asset, Building, Category, Department, Room } from '../types';
 import { useOptions, useOrgMutation, useOrgQuery } from './useOrgData';
 import type { Page } from '../types';
 
@@ -69,17 +69,15 @@ export type RequestKind = 'assign' | 'unassign' | 'transfer' | 'relocate' | 'sta
 export function RequestForm({ asset, kind, close }: { asset: Asset; kind: RequestKind; close: () => void }) {
   const { t } = useI18n();
   const departments = useOptions<Department>('/departments', kind === 'transfer');
-  const employees = useOptions<Employee>('/employees', kind === 'assign' || kind === 'transfer');
   const rooms = useRoomOptions(kind === 'relocate' || kind === 'transfer');
   const send = useOrgMutation<Record<string, unknown>>((v, base) => api(`${base}/assets/${asset.id}/requests`, 'POST', v), close);
-  const people = toOptions(employees.filter((e) => e.is_active));
 
   const fields: FieldSpec[] = [];
-  if (kind === 'assign') fields.push({ name: 'employee_id', label: t('asset.employee'), type: 'select', required: true, options: people, wide: true });
+  if (kind === 'assign') fields.push({ name: 'employee_id', label: t('asset.employee'), type: 'remote', source: 'employees', required: true, wide: true });
   if (kind === 'transfer') fields.push(
     { name: 'department_id', label: t('asset.department'), type: 'select', required: true, options: toOptions(departments.filter((d) => d.is_active && d.id !== asset.department_id)), wide: true },
     { name: 'room_id', label: t('asset.room'), type: 'select', options: rooms, wide: true },
-    { name: 'employee_id', label: t('asset.employee'), type: 'select', options: people, wide: true },
+    { name: 'employee_id', label: t('asset.employee'), type: 'remote', source: 'employees', wide: true },
   );
   if (kind === 'relocate') fields.push({ name: 'room_id', label: t('asset.room'), type: 'select', required: true, options: rooms, wide: true });
   if (kind === 'status') fields.push({ name: 'status', label: t('common.status'), type: 'select', required: true, wide: true, options: STATUSES.filter((s) => s !== 'TRANSFER_PENDING' && s !== 'DISPOSED').map((s) => ({ value: s, label: t(`status.${s}`) })) });

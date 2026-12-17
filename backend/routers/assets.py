@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from database import get_db
 from dependencies import Tenant, require
-from models import Asset, AssetEvent, AssetFile, AssetRequest
+from models import Asset, AssetEvent, AssetFile, AssetRequest, Organization
 from repositories import tenant as repo
 from schemas.asset import (
     ArchiveIn,
@@ -55,6 +55,10 @@ def _filters(
     return dict(locals())
 
 
+def _limit(tenant: Tenant, filters: dict) -> dict:
+    return {**filters, "department_id": tenant.department_scope} if tenant.department_scope else filters
+
+
 @router.get("/assets", response_model=Page[AssetOut])
 def list_assets(
     filters: dict = Depends(_filters),
@@ -63,7 +67,7 @@ def list_assets(
     tenant: Tenant = Depends(require("assets.read")),
     db: Session = Depends(get_db),
 ):
-    query = service.filtered(tenant.id, filters)
+    query = service.filtered(tenant.id, _limit(tenant, filters))
     total = repo.paginate(db, query, 1, 1)[1]
     rows = db.execute(query.limit(page_size).offset((page - 1) * page_size)).all()
     return {"items": [service.serialize(r) for r in rows], "total": total, "page": page, "page_size": page_size}
@@ -76,7 +80,7 @@ def export_assets(
     tenant: Tenant = Depends(require("assets.export")),
     db: Session = Depends(get_db),
 ):
-    query = service.filtered(tenant.id, filters).limit(transfer_files.MAX_EXPORT_ROWS + 1)
+    query = service.filtered(tenant.id, _limit(tenant, filters)).limit(transfer_files.MAX_EXPORT_ROWS + 1)
     rows = [service.serialize(r) for r in db.execute(query).all()]
     if len(rows) > transfer_files.MAX_EXPORT_ROWS:
         raise AppError(413, "too_many_rows", "Narrow the filters before exporting")
@@ -122,6 +126,7 @@ def get_asset(
     tenant: Tenant = Depends(require("assets.read")),
     db: Session = Depends(get_db),
 ):
+    service.visible(db, tenant, asset_id)
     return service.one(db, tenant.id, asset_id)
 
 
@@ -153,7 +158,7 @@ def history(
     tenant: Tenant = Depends(require("assets.read")),
     db: Session = Depends(get_db),
 ):
-    repo.get_or_404(db, Asset, tenant.id, asset_id)
+    service.visible(db, tenant, asset_id)
     events = db.scalars(
         select(AssetEvent)
         .where(AssetEvent.organization_id == tenant.id, AssetEvent.asset_id == asset_id)
@@ -177,6 +182,9 @@ def history(
 def _request_out(db: Session, rows: list[AssetRequest]) -> list[RequestOut]:
     names = service.user_names(db, [i for r in rows for i in (r.requested_by, r.decided_by)])
     assets = {r.asset_id: db.get(Asset, r.asset_id) for r in rows}
+    levels = {
+        i: db.get_one(Organization, i).settings.get("approval_levels", 1) for i in {r.organization_id for r in rows}
+    }
     return [
         RequestOut(
             id=r.id,
@@ -187,6 +195,8 @@ def _request_out(db: Session, rows: list[AssetRequest]) -> list[RequestOut]:
             target=service.target_label(db, r),
             reason=r.reason,
             status=r.status,
+            approvals_done=len(r.approvals),
+            approvals_needed=levels.get(r.organization_id, 1),
             requested_by=r.requested_by,
             requested_by_name=names.get(r.requested_by, "—"),
             decided_by_name=names.get(r.decided_by),
@@ -251,7 +261,7 @@ def list_files(
     tenant: Tenant = Depends(require("assets.read")),
     db: Session = Depends(get_db),
 ):
-    repo.get_or_404(db, Asset, tenant.id, asset_id)
+    service.visible(db, tenant, asset_id)
     return db.scalars(
         repo.scoped(AssetFile, tenant.id)
         .where(AssetFile.asset_id == asset_id, AssetFile.archived_at.is_(None))
@@ -293,6 +303,7 @@ def upload_file(
 
 
 def _file(db: Session, tenant: Tenant, asset_id, file_id) -> AssetFile:
+    service.visible(db, tenant, asset_id)
     row = repo.get_or_404(db, AssetFile, tenant.id, file_id)
     if row.asset_id != asset_id or row.archived_at:
         raise AppError(404, "not_found", "Resource not found")

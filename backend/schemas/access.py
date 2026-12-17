@@ -78,7 +78,17 @@ class AssetStats(Output):
     by_building: list[CountItem]
 
 
+class OperationStats(Output):
+    open_maintenance: int | None
+    overdue_maintenance: int | None
+    utilization_percent: int | None
+    not_verified: int | None
+    inventory_completion_percent: int | None
+    expenses: list[ValueTotal] | None
+
+
 class DashboardOut(Output):
+    operations: OperationStats
     assets: AssetStats | None
     departments: int
     branches: int

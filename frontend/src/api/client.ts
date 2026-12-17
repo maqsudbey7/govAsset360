@@ -13,6 +13,9 @@ export class ApiError extends Error {
   }
 }
 
+/** For the WebSocket handshake, which cannot send headers. */
+export const socketToken = () => accessToken;
+
 export const setSessionLostHandler = (handler: () => void) => { onSessionLost = handler; };
 
 function raw(path: string, method: string, body?: unknown): Promise<Response> {

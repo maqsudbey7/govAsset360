@@ -23,6 +23,7 @@ class OrgSettings(Input):
     default_currency: str = Field(default="UZS", pattern=r"^[A-Z]{3}$")
     default_locale: Locale = "uz"
     timezone: str = Field(default="Asia/Tashkent", max_length=64)
+    approval_levels: int = Field(default=1, ge=1, le=2)  # people who must approve a change
 
 
 class _OrgFields(Input):

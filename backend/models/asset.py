@@ -63,6 +63,9 @@ class Building(UUIDPk, Timestamps, TenantOwned, Base):
     name: Mapped[str] = mapped_column(String(200))
     code: Mapped[str] = mapped_column(String(40))
     address: Mapped[str | None] = mapped_column(String(400))
+    latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    total_area: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     branch_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     is_active: Mapped[bool] = mapped_column(default=True)
 
@@ -79,6 +82,12 @@ class Room(UUIDPk, Timestamps, TenantOwned, Base):
     floor: Mapped[int]
     name: Mapped[str] = mapped_column(String(200))
     code: Mapped[str] = mapped_column(String(40))  # room number
+    area: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    room_type: Mapped[str | None] = mapped_column(String(80))
+    plan_x: Mapped[int | None]  # position on the floor plan, 0..100
+    plan_y: Mapped[int | None]
+    plan_w: Mapped[int | None]
+    plan_h: Mapped[int | None]
     is_active: Mapped[bool] = mapped_column(default=True)
 
 
@@ -157,6 +166,7 @@ class AssetRequest(UUIDPk, Timestamps, TenantOwned, Base):
     reason: Mapped[str] = mapped_column(String(500))
     status: Mapped[str] = mapped_column(String(20), default="PENDING")
     previous_status: Mapped[str | None] = mapped_column(String(30))
+    approvals: Mapped[list] = mapped_column(JSONB, default=list, server_default="[]")
     requested_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     decided_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     decided_at: Mapped[datetime | None]

@@ -16,3 +16,5 @@ This procedure has not been rehearsed yet.
 - Behind another proxy, configure Nginx real_ip so rate limits see the client address.
 - Monitor /api/v1/health/ready and collect the JSON logs from stdout.
 - Migrations run on backend start; back up before upgrading.
+
+Uploaded files (UPLOAD_DIR, the `uploads` volume) must be backed up together with the database.

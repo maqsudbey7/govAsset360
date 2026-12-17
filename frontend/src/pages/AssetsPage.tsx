@@ -3,6 +3,7 @@ import { useDeferredValue, useState } from 'react';
 import { Link } from 'react-router';
 import { api, download, query } from '../api/client';
 import { Alert, Badge, Button, DataTable, ErrorState, Loading, Modal, PageHeader, Pagination, type Column } from '../components/ui';
+import { Labels } from '../features/AssetExtras';
 import { AssetForm, CONDITIONS, STATUSES, toOptions } from '../features/assetForms';
 import { useOptions, useOrgMutation, useOrgQuery, useOrgUrl } from '../features/useOrgData';
 import { useAuth } from '../hooks/useAuth';
@@ -50,6 +51,7 @@ export function AssetsPage() {
   const [filters, setFilters] = useState({ q: '', category_id: '', department_id: '', building_id: '', status: '', condition: '', archived: false });
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<'new' | 'import' | null>(null);
+  const [labels, setLabels] = useState(false);
   const [exportError, setExportError] = useState<unknown>(null);
   const q = useDeferredValue(filters.q);
   const params = { ...filters, q, archived: filters.archived || undefined };
@@ -83,8 +85,9 @@ export function AssetsPage() {
 
   return (
     <>
-      <PageHeader title={t('asset.list')} action={<span className="flex flex-wrap gap-2">
+      <PageHeader about={t('about.assets')} title={t('asset.list')} action={<span className="flex flex-wrap gap-2">
         {can('assets.export') && (['csv', 'xlsx'] as const).map((f) => <Button key={f} variant="secondary" onClick={() => exportAs(f)}><Download className="size-4" />{t('asset.export')} {f.toUpperCase()}</Button>)}
+        {!!list.data?.items.length && <Button variant="secondary" onClick={() => setLabels(true)}>{t('ux.printLabels')}</Button>}
         {can('assets.manage') && <>
           <Button variant="secondary" onClick={() => setDialog('import')}><Upload className="size-4" />{t('asset.import')}</Button>
           <Button onClick={() => setDialog('new')}><Plus className="size-4" />{t('asset.new')}</Button>
@@ -106,6 +109,7 @@ export function AssetsPage() {
           <Pagination page={list.data.page} pageSize={list.data.page_size} total={list.data.total} onPage={setPage} />
         </>}
       </div>
+      {labels && list.data && <Labels ids={list.data.items.map((a) => a.id)} close={() => setLabels(false)} />}
       {dialog === 'new' && <AssetForm row={null} close={() => setDialog(null)} />}
       {dialog === 'import' && <ImportDialog close={() => setDialog(null)} />}
     </>

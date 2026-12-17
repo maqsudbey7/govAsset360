@@ -1,38 +1,51 @@
-# Roles and permissions (Phase 1 defaults)
+# Roles and permissions (defaults)
 
-Platform Super Admin is a user flag with all permissions in every organization. The other roles are
-copied into each new organization and can be edited, except Organization Administrator.
-Source of truth: backend/permissions/catalog.py.
+Organizations may edit every role except Organization Administrator. The Platform Super Admin is a user
+flag with all permissions. Department Manager is limited to their own department in the asset registry,
+search and dashboard (not yet in maintenance or reports). Nobody approves their own request.
 
-Columns: Dash, Org, Dept, Branch, Users, Roles. R = read, M = manage/update.
-
-| Role | Dash | Org | Dept | Branch | Users | Roles |
-| --- | --- | --- | --- | --- | --- | --- |
-| Organization Administrator | R | RM | RM | RM | RM | RM |
-| Director | R | R | R | R | R | R |
-| Asset Manager | R | R | R | R | R | - |
-| Inventory Officer | R | R | R | R | - | - |
-| Department Manager | R | R | R | R | R | - |
-| Warehouse Manager | R | R | R | R | - | - |
-| Maintenance Engineer | R | R | R | R | - | - |
-| Accountant / Financial Viewer | R | R | R | R | - | - |
-| Auditor | R | R | R | R | R | R |
-| Read Only User | R | R | R | R | - | - |
-
-## Asset permissions (Phase 2)
-All roles can view assets, buildings, rooms and employees. In addition:
-
-| Role | Register/edit | Request changes | Approve | Export |
-| --- | --- | --- | --- | --- |
-| Organization Administrator, Asset Manager | yes | yes | yes | yes |
-| Director | - | - | yes | yes |
-| Inventory Officer | yes | yes | - | yes |
-| Department Manager, Warehouse Manager, Maintenance Engineer | - | yes | - | - |
-| Accountant, Auditor | - | - | - | yes |
-| Read Only User | - | - | - | - |
-
-Categories, buildings, rooms and employees are managed by the administrator and asset manager.
-Nobody can approve their own request. Department Manager is not yet limited to their own department.
-
-Rules: nobody grants or manages permissions they lack; nobody changes their own membership; an
-organization keeps at least one active administrator.
+| Permission | Organization Administrator | Director | Asset Manager | Inventory Officer | Department Manager | Warehouse Manager | Maintenance Engineer | Accountant / Financial Viewer | Auditor | Read Only User |
+|---|---|---|---|---|---|---|---|---|---|---|
+| dashboard.read | x | x | x | x | x | x | x | x | x | x |
+| organization.read | x | x | x | x | x | x | x | x | x | x |
+| organization.update | x |  |  |  |  |  |  |  |  |  |
+| departments.read | x | x | x | x | x | x | x | x | x | x |
+| departments.manage | x |  |  |  |  |  |  |  |  |  |
+| branches.read | x | x | x | x | x | x | x | x | x | x |
+| branches.manage | x |  |  |  |  |  |  |  |  |  |
+| users.read | x | x | x |  | x |  |  |  | x |  |
+| users.manage | x |  |  |  |  |  |  |  |  |  |
+| roles.read | x | x |  |  |  |  |  |  | x |  |
+| roles.manage | x |  |  |  |  |  |  |  |  |  |
+| assets.read | x | x | x | x | x | x | x | x | x | x |
+| assets.manage | x |  | x | x |  |  |  |  |  |  |
+| assets.export | x | x | x | x |  |  |  | x | x |  |
+| assets.request | x |  | x | x | x | x | x |  |  |  |
+| assets.approve | x | x | x |  |  |  |  |  |  |  |
+| categories.manage | x |  | x |  |  |  |  |  |  |  |
+| locations.read | x | x | x | x | x | x | x | x | x | x |
+| locations.manage | x |  | x |  |  |  |  |  |  |  |
+| employees.read | x | x | x | x | x | x | x | x | x | x |
+| employees.manage | x |  | x |  |  |  |  |  |  |  |
+| inventory.read | x | x | x | x | x | x | x |  | x | x |
+| inventory.manage | x |  | x | x |  |  |  |  |  |  |
+| inventory.scan | x |  | x | x | x |  |  |  |  |  |
+| inventory.approve | x | x | x |  |  |  |  |  |  |  |
+| maintenance.read | x | x | x | x | x | x | x | x | x | x |
+| maintenance.report | x | x | x | x | x | x | x |  |  |  |
+| maintenance.manage | x |  | x |  |  |  | x |  |  |  |
+| maintenance.verify | x | x | x |  |  |  |  |  |  |  |
+| warehouse.read | x | x | x |  |  | x | x | x | x |  |
+| warehouse.manage | x |  |  |  |  | x |  |  |  |  |
+| vehicles.read | x | x | x |  |  |  | x | x | x |  |
+| vehicles.manage | x |  | x |  |  |  |  |  |  |  |
+| contracts.read | x | x | x |  |  |  |  | x | x |  |
+| contracts.manage | x |  | x |  |  |  |  |  |  |  |
+| contracts.approve | x | x |  |  |  |  |  |  |  |  |
+| expenses.read | x | x | x |  |  |  |  | x | x |  |
+| expenses.manage | x |  | x |  |  |  |  | x |  |  |
+| valuation.read | x | x | x |  |  |  |  | x | x |  |
+| valuation.manage | x |  |  |  |  |  |  | x |  |  |
+| reports.read | x | x | x | x |  | x |  | x | x |  |
+| audit.read | x | x |  |  |  |  |  |  | x |  |
+| demo.reset | x |  |  |  |  |  |  |  |  |  |

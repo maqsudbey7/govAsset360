@@ -143,3 +143,16 @@ def test_validation_errors_do_not_echo_secrets():
     response = api.post("/auth/change-password", json={"current_password": PASSWORD, "new_password": secret})
     assert response.status_code == 422
     assert secret not in response.text
+
+
+def test_short_demo_logins_only_when_enabled(monkeypatch):
+    from config import get_settings
+    from utils import demo_logins
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "demo_simple_logins", False)
+    assert demo_logins.resolve("admin") == "admin"
+    monkeypatch.setattr(settings, "demo_simple_logins", True)
+    assert demo_logins.resolve("Admin") == "admin@demo.example.com"
+    monkeypatch.setattr(settings, "environment", "production")
+    assert demo_logins.resolve("admin") == "admin"

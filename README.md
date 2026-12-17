@@ -3,19 +3,14 @@
 State asset lifecycle management platform. An independent product: **not** an official government
 system, and it has no integration with any government information system.
 
-## Status: Phases 1 and 2 of 8
+## Status
 
-**Verification:** 70 backend tests pass and the main flows were walked through in a browser. Docker,
-Redis and SMTP have not been run. See [docs/status.md](docs/status.md).
+Modules for all eight planned phases are implemented, with the limits listed in [docs/status.md](docs/status.md).
+96 backend tests pass; Docker has not been run.
 
-| Built | Not yet built |
-| --- | --- |
-| Sign-in, sessions, password reset, lockout, rate limiting | QR codes and physical inventory (3) |
-| Organizations, branches, departments, users, roles, tenant isolation | Facility details and maintenance (4) |
-| Asset registry, categories, buildings, rooms, employees | Warehouse, vehicles, contracts, expenses (5) |
-| Approval workflow, append-only history, photos and documents | Valuation, notifications, audit viewer (6) |
-| Search, filters, CSV/XLSX export, checked bulk import | Maps, AI, integrations (7) |
-| Dashboard over live data; Uzbek, Russian, English | Full demo scenarios (8) |
+Assets and QR codes, inventory checks (offline scanning), approvals, maintenance and schedules, warehouse,
+vehicles, contracts, expenses, valuation estimates, notifications, audit, reports, building navigator,
+roles and tenant isolation. Uzbek, Russian, English.
 
 ## Run with Docker
 
@@ -68,10 +63,8 @@ PowerShell: `$env:TEST_DATABASE_URL = "..."; pytest`
 
 ## Documentation
 
-- [Architecture and database](docs/architecture.md)
-- [Roles and permissions](docs/permissions.md)
-- [Security design and limitations](docs/security.md)
-- [Operations: backup, restore, deployment](docs/operations.md)
-- [Status and next steps](docs/status.md)
+[User guide](docs/user-guide.md) · [Demo guide](docs/demo-guide.md) · [Architecture](docs/architecture.md) ·
+[Database](docs/database.md) · [Roles](docs/permissions.md) · [Security](docs/security.md) ·
+[Operations](docs/operations.md) · [Deployment](docs/deploy.md) · [Integrations](docs/integrations.md) · [Status](docs/status.md)
 
 API reference: `/api/docs` (disabled when `ENVIRONMENT=production`).

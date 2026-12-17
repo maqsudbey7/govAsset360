@@ -40,7 +40,7 @@ function AuthFrame({ title, children }: { title: string; children: ReactNode }) 
 export function LoginPage() {
   const { t } = useI18n();
   const { signIn } = useAuth();
-  const schema = z.object({ email: rules.email, password: rules.required });
+  const schema = z.object({ email: rules.required, password: rules.required });
   const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
   const mutation = useMutation({ mutationFn: (v: { email: string; password: string }) => signIn(v.email, v.password) });
   return (
@@ -48,7 +48,7 @@ export function LoginPage() {
       <p className="mb-6 text-sm text-slate-500">{t('auth.subtitle')}</p>
       <form noValidate className="space-y-4" onSubmit={handleSubmit((v) => mutation.mutate(v))}>
         <Alert error={mutation.error} />
-        <Field label={t('auth.email')} error={formState.errors.email?.message}><input type="email" autoComplete="username" className="input" {...register('email')} /></Field>
+        <Field label={t('auth.email')} error={formState.errors.email?.message}><input type="text" autoComplete="username" autoCapitalize="none" className="input" {...register('email')} /></Field>
         <Field label={t('auth.password')} error={formState.errors.password?.message}><input type="password" autoComplete="current-password" className="input" {...register('password')} /></Field>
         <Button type="submit" busy={mutation.isPending} className="w-full">{t('auth.submit')}</Button>
         <Link to="/forgot-password" className="block text-center text-sm text-navy-600 hover:underline">{t('auth.forgot')}</Link>

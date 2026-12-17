@@ -11,15 +11,15 @@ export function errorText(error: unknown, t: Translate) {
 }
 
 const variants = {
-  primary: 'bg-navy-700 text-white hover:bg-navy-800',
-  secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+  primary: 'bg-navy-600 text-white shadow-sm shadow-navy-600/30 hover:bg-navy-700',
+  secondary: 'border border-slate-200 bg-white text-slate-700 shadow-xs hover:border-navy-500/50 hover:bg-navy-50',
   danger: 'bg-red-700 text-white hover:bg-red-800',
   link: 'px-1! py-0! text-navy-600 hover:underline',
 };
 
 export function Button({ variant = 'primary', busy, className = '', children, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof variants; busy?: boolean }) {
   return (
-    <button type="button" {...props} disabled={props.disabled || busy} className={`inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}>
+    <button type="button" {...props} disabled={props.disabled || busy} className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}>
       {busy && <Loader2 className="size-4 animate-spin" />}
       {children}
     </button>
@@ -66,13 +66,13 @@ export function ErrorState({ error, retry }: { error: unknown; retry?: () => voi
   );
 }
 
-export function Badge({ tone = 'slate', children }: { tone?: 'slate' | 'green' | 'navy' | 'amber'; children: ReactNode }) {
-  const tones = { slate: 'bg-slate-100 text-slate-700', green: 'bg-emerald-100 text-emerald-800', navy: 'bg-navy-100 text-navy-800', amber: 'bg-amber-100 text-amber-900' };
+export function Badge({ tone = 'slate', children }: { tone?: 'slate' | 'green' | 'navy' | 'amber' | 'red'; children: ReactNode }) {
+  const tones = { red: 'bg-red-100 text-red-800', slate: 'bg-slate-100 text-slate-700', green: 'bg-emerald-100 text-emerald-800', navy: 'bg-navy-100 text-navy-800', amber: 'bg-amber-100 text-amber-900' };
   return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${tones[tone]}`}>{children}</span>;
 }
 
-export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
-  return <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-semibold text-navy-900">{title}</h1>{action}</div>;
+export function PageHeader({ title, action, about }: { title: string; action?: ReactNode; about?: string }) {
+  return <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-bold tracking-tight text-navy-900">{title}</h1>{about && <p className="mt-1 max-w-2xl text-sm text-slate-500">{about}</p>}</div>{action}</div>;
 }
 
 /** Native <dialog>: focus trapping and Escape handling come from the browser. */
@@ -81,7 +81,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   const { t } = useI18n();
   useEffect(() => { ref.current?.showModal(); }, []);
   return (
-    <dialog ref={ref} onClose={onClose} aria-label={title} className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-lg p-0 shadow-xl backdrop:bg-navy-900/50">
+    <dialog ref={ref} onClose={onClose} aria-label={title} className="m-auto w-[min(34rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-2xl backdrop:bg-navy-900/50">
       <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
         <h2 className="font-semibold text-navy-900">{title}</h2>
         <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded p-1 text-slate-500 hover:bg-slate-100"><X className="size-4" /></button>

@@ -22,6 +22,9 @@ os.environ.update(
     REDIS_URL="",
     SMTP_HOST="",
     CORS_ORIGINS="",
+    DEMO_SIMPLE_LOGINS="false",
+    AI_ENABLED="false",
+    ACCOUNTING_WEBHOOK_URL="",
     UPLOAD_DIR=tempfile.mkdtemp(prefix="govasset-test-"),
 )
 

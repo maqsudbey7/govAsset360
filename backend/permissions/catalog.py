@@ -26,6 +26,28 @@ PERMISSIONS: tuple[str, ...] = (
     "locations.manage",
     "employees.read",
     "employees.manage",
+    "inventory.read",
+    "inventory.manage",
+    "inventory.scan",
+    "inventory.approve",
+    "maintenance.read",
+    "maintenance.report",
+    "maintenance.manage",
+    "maintenance.verify",
+    "warehouse.read",
+    "warehouse.manage",
+    "vehicles.read",
+    "vehicles.manage",
+    "contracts.read",
+    "contracts.manage",
+    "contracts.approve",
+    "expenses.read",
+    "expenses.manage",
+    "valuation.read",
+    "valuation.manage",
+    "reports.read",
+    "audit.read",
+    "demo.reset",
 )
 
 ADMIN_ROLE = "org_admin"
@@ -59,6 +81,23 @@ DEFAULT_ROLES: dict[str, tuple[str, tuple[str, ...]]] = {
     "accountant": ("Accountant / Financial Viewer", (*_BASE, "assets.export")),
     "auditor": ("Auditor", (*_BASE, "users.read", "roles.read", "assets.export")),
     "read_only": ("Read Only User", _BASE),
+}
+
+# Permissions added for operations modules, per built-in role.
+_OPERATIONS = {
+    "director": "inventory.read maintenance.read maintenance.report inventory.approve maintenance.verify warehouse.read vehicles.read contracts.read contracts.approve expenses.read valuation.read reports.read audit.read",
+    "asset_manager": "inventory.read maintenance.read maintenance.report inventory.manage inventory.scan inventory.approve maintenance.manage maintenance.verify warehouse.read vehicles.read vehicles.manage contracts.read contracts.manage expenses.read expenses.manage valuation.read reports.read",
+    "inventory_officer": "inventory.read maintenance.read maintenance.report inventory.manage inventory.scan reports.read",
+    "department_manager": "inventory.read maintenance.read maintenance.report inventory.scan",
+    "warehouse_manager": "inventory.read maintenance.read maintenance.report warehouse.read warehouse.manage reports.read",
+    "maintenance_engineer": "inventory.read maintenance.read maintenance.report maintenance.manage warehouse.read vehicles.read",
+    "accountant": "maintenance.read warehouse.read vehicles.read contracts.read expenses.read expenses.manage valuation.read valuation.manage reports.read",
+    "auditor": "inventory.read maintenance.read warehouse.read vehicles.read contracts.read expenses.read valuation.read reports.read audit.read",
+    "read_only": "inventory.read maintenance.read",
+}
+DEFAULT_ROLES = {
+    code: (name, permissions if code == ADMIN_ROLE else (*permissions, *_OPERATIONS[code].split()))
+    for code, (name, permissions) in DEFAULT_ROLES.items()
 }
 
 DEFAULT_CATEGORIES: tuple[tuple[str, str], ...] = (

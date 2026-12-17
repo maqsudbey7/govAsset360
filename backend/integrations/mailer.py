@@ -6,6 +6,7 @@ flow can be exercised locally; elsewhere only a warning is logged (never the sec
 
 import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from config import get_settings
@@ -28,7 +29,9 @@ def send_email(to: str, subject: str, body: str) -> None:
     message.set_content(body)
     try:
         with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as smtp:
-            smtp.starttls()
+            if settings.smtp_starttls:
+                # The default smtplib context does not verify certificates.
+                smtp.starttls(context=ssl.create_default_context(cafile=settings.smtp_ca_file))
             if settings.smtp_user:
                 smtp.login(settings.smtp_user, settings.smtp_password or "")
             smtp.send_message(message)

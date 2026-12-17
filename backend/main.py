@@ -1,4 +1,6 @@
+import asyncio
 import logging
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -8,7 +10,8 @@ from sqlalchemy.exc import IntegrityError
 
 from config import get_settings
 from middleware.request_context import configure_logging, request_context
-from routers import access, assets, auth, organizations, registry, system
+from routers import access, assets, auth, extras, insight, operations, organizations, registry, system
+from services.notifications import reminder_loop
 from utils.errors import AppError
 
 log = logging.getLogger("govasset.app")
@@ -24,9 +27,17 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
     docs = settings.environment != "production"
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        task = asyncio.create_task(reminder_loop()) if settings.environment != "test" else None
+        yield
+        if task:
+            task.cancel()
+
     app = FastAPI(
+        lifespan=lifespan,
         title="GovAsset 360 API",
-        version="0.2.0",
+        version="1.0.0",
         docs_url="/api/docs" if docs else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs else None,
@@ -37,7 +48,7 @@ def create_app() -> FastAPI:
             CORSMiddleware,
             allow_origins=settings.cors_origin_list,
             allow_credentials=True,
-            allow_methods=["GET", "POST", "PATCH", "DELETE"],
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
             allow_headers=["Authorization", "Content-Type", "X-GovAsset-Client"],
         )
 
@@ -63,7 +74,7 @@ def create_app() -> FastAPI:
         log.error("Unhandled error", exc_info=exc)
         return _error(500, "internal_error", "Internal server error")
 
-    routers = (system, auth, organizations, access, registry, assets)
+    routers = (system, auth, organizations, access, registry, assets, operations, insight, extras)
     for router in (module.router for module in routers):
         app.include_router(router, prefix="/api/v1")
     return app

@@ -1,21 +1,22 @@
-# Status after Phase 2
+# Status
 
 | Item | State |
-| --- | --- |
-| Backend tests (PostgreSQL 18, Python 3.14) | 70 passed |
-| Migrations up, down, `alembic check` | Passed |
-| Frontend type-check and production build | Passed (main bundle over 500 kB) |
-| Browser: sign-in, dashboard, search, register, assign request, approval by a second user, history, Russian | Passed |
-| Browser: asset edit and archive, file upload, import run, export download, adding rooms, employees, categories | Not exercised by hand (API tests cover assets, files, import, export) |
-| Docker Compose, Nginx, Redis, SMTP | Not run |
+|---|---|
+| Backend tests (PostgreSQL 18, Python 3.14) | 96 passed |
+| Frontend type-check and build | Passed (bundle over 500 kB, not split) |
+| Browser: pages, main actions, offline sync, mobile width, floor plan, 3D, picker beyond 200 | Passed |
+| Camera decoding | Passed with a simulated camera; not tried on a real phone |
+| Label printing | QR codes readable in the generated PDF; not tried on paper |
+| SMTP with verified STARTTLS | Passed against a local test server, not a real provider |
+| Redis rate limiting | Passed against a protocol stand-in (fakeredis), not real Redis |
+| Accounting connector | Passed against a local receiver; no real accounting product |
+| AI summary | Request path tested with a stub; **never called the real service** |
+| Dependency and static scans (pip-audit, npm audit, bandit) | No known vulnerabilities |
+| Docker, Nginx, Caddy, CI workflow | Written, never run |
+| Independent security assessment | **Not done** |
 
-## Known gaps
-- Department Manager is not limited to their own department.
-- One approval step only; no configurable multi-level workflows.
-- Uploaded files are type-checked but not virus-scanned; local disk storage must be backed up too.
-- Pickers load at most 200 departments/employees and 500 rooms.
-- QR identifiers arrive with Phase 3.
-- No frontend automated tests.
-
-## Next: Phase 3
-QR generation, scanning, mobile inventory, discrepancy workflows.
+## Not built or limited
+- No connection to any government, ERP, identity, GIS or SMS system.
+- Floor plans are staff-drawn schematics; the 3D view is built from them, not from building models.
+- Approvals: one or two approvers. Offline covers scanning only.
+- Reminders run inside the API process. Uploads are not virus-scanned. No frontend unit tests.

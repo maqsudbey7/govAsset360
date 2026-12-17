@@ -8,6 +8,9 @@ import { ApprovalsPage } from '../pages/ApprovalsPage';
 import { AssetPage } from '../pages/AssetPage';
 import { AssetsPage } from '../pages/AssetsPage';
 import { CategoriesPage, EmployeesPage, LocationsPage } from '../pages/RegistryPages';
+import { AuditPage, FacilitiesPage, ReportsPage } from '../pages/ControlPages';
+import { ContractsPage, ExpensesPage, HelpPage, IntegrationsPage, ValuationPage, VehiclesPage, WarehousePage } from '../pages/OperationPages';
+import { InventoryDetailPage, InventoryPage, MaintenancePage, ScanPage, WorkDetailPage } from '../pages/WorkPages';
 import { RolesPage, UsersPage } from '../pages/AccessPages';
 import { ForcedPasswordPage, ForgotPasswordPage, LoginPage, ResetPasswordPage } from '../pages/AuthPages';
 import { OrganizationPage, OrganizationsPage } from '../pages/OrganizationPages';
@@ -45,6 +48,21 @@ export function AppRoutes() {
           <Route path="employees" element={<Guard permission="employees.read"><EmployeesPage /></Guard>} />
           <Route path="locations" element={<Guard permission="locations.read"><LocationsPage /></Guard>} />
           <Route path="categories" element={<Guard permission="categories.manage"><CategoriesPage /></Guard>} />
+          <Route path="scan" element={<Guard permission="assets.read"><ScanPage /></Guard>} />
+          <Route path="inventory" element={<Guard permission="inventory.read"><InventoryPage /></Guard>} />
+          <Route path="inventory/:id" element={<Guard permission="inventory.read"><InventoryDetailPage /></Guard>} />
+          <Route path="maintenance" element={<Guard permission="maintenance.read"><MaintenancePage /></Guard>} />
+          <Route path="maintenance/:id" element={<Guard permission="maintenance.read"><WorkDetailPage /></Guard>} />
+          <Route path="warehouse" element={<Guard permission="warehouse.read"><WarehousePage /></Guard>} />
+          <Route path="vehicles" element={<Guard permission="vehicles.read"><VehiclesPage /></Guard>} />
+          <Route path="contracts" element={<Guard permission="contracts.read"><ContractsPage /></Guard>} />
+          <Route path="expenses" element={<Guard permission="expenses.read"><ExpensesPage /></Guard>} />
+          <Route path="valuation" element={<Guard permission="valuation.read"><ValuationPage /></Guard>} />
+          <Route path="facilities" element={<Guard permission="locations.read"><FacilitiesPage /></Guard>} />
+          <Route path="reports" element={<Guard permission="reports.read"><ReportsPage /></Guard>} />
+          <Route path="audit" element={<Guard permission="audit.read"><AuditPage /></Guard>} />
+          <Route path="integrations" element={<Guard permission="organization.read"><IntegrationsPage /></Guard>} />
+          <Route path="help" element={<HelpPage />} />
           <Route path="organization" element={<Guard permission="organization.read"><OrganizationPage /></Guard>} />
           <Route path="departments" element={<Guard permission="departments.read"><DepartmentsPage /></Guard>} />
           <Route path="branches" element={<Guard permission="branches.read"><BranchesPage /></Guard>} />

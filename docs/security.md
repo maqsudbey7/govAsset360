@@ -21,6 +21,8 @@ infrastructure requirement is claimed. No independent assessment or penetration 
 - The application database user currently owns the schema.
 - Without Redis, rate limits are per process (production requires REDIS_URL).
 - No breached-password check; no data-retention or clean-up jobs for expired tokens and sessions.
-- TLS is not configured; terminate it in front of Nginx before any real use.
+- HTTPS comes from the Caddy overlay (docker-compose.prod.yml); the base compose file serves plain HTTP.
 - Uploads are checked by content signature and size, but not virus-scanned or encrypted at rest.
 - Secrets come from environment variables; use a secret manager in production.
+- `DEMO_SIMPLE_LOGINS=true` sets trivially guessable demo passwords. It is off by default and ignored in
+  production; never enable it on a server others can reach.

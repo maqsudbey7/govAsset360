@@ -11,10 +11,46 @@ from models.asset import (
 from models.audit import AuditLog
 from models.auth import AuthSession, PasswordResetToken, RefreshToken
 from models.base import Base
+from models.operations import (
+    Attachment,
+    Contract,
+    DepreciationRule,
+    Expense,
+    FuelRecord,
+    InventoryItem,
+    InventorySession,
+    MaintenanceLog,
+    MaintenanceRequest,
+    MaintenanceSchedule,
+    Notification,
+    StockBalance,
+    StockItem,
+    StockMovement,
+    Valuation,
+    Vehicle,
+    Warehouse,
+)
 from models.organization import Branch, Department, Organization
 from models.user import Membership, Role, RolePermission, User
 
 __all__ = [
+    "Attachment",
+    "Contract",
+    "DepreciationRule",
+    "Expense",
+    "FuelRecord",
+    "InventoryItem",
+    "InventorySession",
+    "MaintenanceLog",
+    "MaintenanceRequest",
+    "MaintenanceSchedule",
+    "Notification",
+    "StockBalance",
+    "StockItem",
+    "StockMovement",
+    "Valuation",
+    "Vehicle",
+    "Warehouse",
     "Asset",
     "AssetCategory",
     "AssetEvent",

@@ -1,0 +1,54 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: govasset, POSTGRES_PASSWORD: ci, POSTGRES_DB: govasset_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U govasset" --health-interval 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://govasset:ci@127.0.0.1:5432/govasset_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+        working-directory: backend
+      - run: pytest -q
+        working-directory: backend
+      - run: bandit -q -r . -x ./tests -ll -s B608
+        working-directory: backend
+      - run: pip-audit -r requirements.txt
+        working-directory: backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm run build && npm audit --audit-level=high
+        working-directory: frontend
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ciPassword123
+      JWT_SECRET: ci-only-secret-000000000000000000000000
+      COOKIE_SECURE: "false"
+      DEMO_PASSWORD: Ci-demo-password-1
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait
+      - run: docker compose exec -T backend python -m utils.seed_demo
+      - run: curl --fail http://127.0.0.1:8080/api/v1/health/ready
+      - name: Validate the HTTPS overlay
+        run: DOMAIN=example.com docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q
+      - if: failure()
+        run: docker compose logs

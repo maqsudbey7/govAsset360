@@ -10,7 +10,7 @@ Locale = Literal["uz", "ru", "en"]
 
 
 class LoginIn(Input):
-    email: EmailStr
+    email: str = Field(min_length=1, max_length=254)  # e-mail, or a short demo login
     password: Password
 
 

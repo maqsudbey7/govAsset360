@@ -37,6 +37,9 @@ class BuildingCreate(Input):
     code: Code
     address: str | None = Field(default=None, max_length=400)
     branch_id: uuid.UUID | None = None
+    latitude: Decimal | None = Field(default=None, ge=-90, le=90)
+    longitude: Decimal | None = Field(default=None, ge=-180, le=180)
+    total_area: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
 
 
 class BuildingUpdate(Input):
@@ -44,6 +47,9 @@ class BuildingUpdate(Input):
     code: Code | None = None
     address: str | None = Field(default=None, max_length=400)
     branch_id: uuid.UUID | None = None
+    latitude: Decimal | None = Field(default=None, ge=-90, le=90)
+    longitude: Decimal | None = Field(default=None, ge=-180, le=180)
+    total_area: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     is_active: bool | None = None
 
 
@@ -53,6 +59,9 @@ class BuildingOut(Output):
     code: str
     address: str | None
     branch_id: uuid.UUID | None
+    latitude: Decimal | None
+    longitude: Decimal | None
+    total_area: Decimal | None
     is_active: bool
 
 
@@ -61,12 +70,16 @@ class RoomCreate(Input):
     floor: int = Field(ge=-5, le=150)
     name: str = Field(min_length=1, max_length=200)
     code: Code
+    area: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    room_type: str | None = Field(default=None, max_length=80)
 
 
 class RoomUpdate(Input):
     floor: int | None = Field(default=None, ge=-5, le=150)
     name: str | None = Field(default=None, min_length=1, max_length=200)
     code: Code | None = None
+    area: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    room_type: str | None = Field(default=None, max_length=80)
     is_active: bool | None = None
 
 
@@ -76,6 +89,8 @@ class RoomOut(Output):
     floor: int
     name: str
     code: str
+    area: Decimal | None
+    room_type: str | None
     is_active: bool
 
 
@@ -204,6 +219,8 @@ class RequestOut(Output):
     target: str | None  # human readable
     reason: str
     status: Literal["PENDING", "APPROVED", "REJECTED", "CANCELLED"]
+    approvals_done: int = 0
+    approvals_needed: int = 1
     requested_by: uuid.UUID
     requested_by_name: str
     decided_by_name: str | None

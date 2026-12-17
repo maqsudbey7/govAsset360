@@ -175,8 +175,10 @@ def dashboard(
     )
     stats = None
     if "assets.read" in tenant.permissions:
-        stats = dashboard_stats.asset_stats(db, tenant.id, department_id, acquired_from, acquired_to)
+        stats = dashboard_stats.asset_stats(db, tenant.id, tenant.department_scope or department_id, acquired_from, acquired_to)
+    operations = dashboard_stats.operation_stats(db, tenant)
     return {
+        "operations": operations,
         "assets": stats,
         "departments": count(Department, Department.is_active),
         "branches": count(Branch, Branch.is_active),

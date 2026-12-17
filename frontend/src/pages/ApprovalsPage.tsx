@@ -42,7 +42,7 @@ export function ApprovalsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.approvals')} />
+      <PageHeader about={t('about.approvals')} title={t('nav.approvals')} />
       <div className="mb-3"><Alert error={cancel.error} /></div>
       <div className="card">
         <div className="border-b border-slate-200 p-3">
